@@ -94,7 +94,7 @@ export function MatchCard({ match, participants, label, caption, onSave, byePoin
         </div>
       )}
       {match.status === "bye" && (
-        <p className="px-3 pb-2 text-xs text-muted">{byePoints ? "Pairing bye: +1 match point" : "Advances without a match"}</p>
+        <p className="px-3 pb-2 text-xs text-muted">{byePoints ? "Pairing bye: +0.5 match point" : "Advances without a match"}</p>
       )}
       {error && <p id={`error-${match.id}`} role="alert" className="px-3 pb-2 text-xs text-red">{error}</p>}
     </form>

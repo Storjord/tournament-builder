@@ -12,14 +12,17 @@ test("round count uses the agreed extra-round policy and rejects invalid sizes",
   for (const count of [0, 1, 33, 2.5, NaN]) assert.throws(() => swissRoundCount(count));
 });
 
-test("first round uses qualification top-half versus bottom-half, with lowest-seed bye", () => {
+test("first round folds qualification seeds, after giving the bye to the weakest seed", () => {
   const even = buildSwiss(archers(8), {});
   assert.deepEqual(even.rounds[0].map((match) => match.participants), [
-    ["Archer 1", "Archer 5"], ["Archer 2", "Archer 6"],
-    ["Archer 3", "Archer 7"], ["Archer 4", "Archer 8"],
+    ["Archer 1", "Archer 8"], ["Archer 2", "Archer 7"],
+    ["Archer 3", "Archer 6"], ["Archer 4", "Archer 5"],
   ]);
   const odd = buildSwiss(archers(7), {});
-  assert.deepEqual(odd.rounds[0].at(-1).participants, ["Archer 7", null]);
+  assert.deepEqual(odd.rounds[0].map((match) => match.participants), [
+    ["Archer 1", "Archer 6"], ["Archer 2", "Archer 5"],
+    ["Archer 3", "Archer 4"], ["Archer 7", null],
+  ]);
   assert.equal(odd.rounds[0].at(-1).status, "bye");
 });
 
@@ -88,7 +91,7 @@ test("every field completes with no rematches/repeated byes under varied results
       assert.equal(pairs.size, Math.floor(count / 2) * final.totalRounds);
       assert.equal(byes.size, count % 2 ? final.totalRounds : 0);
       const rows = swissStandings(participants, final.rounds);
-      assert.equal(rows.reduce((sum, row) => sum + row.points, 0), pairs.size + byes.size);
+      assert.equal(rows.reduce((sum, row) => sum + row.points, 0), pairs.size + byes.size / 2);
     }
   }
   context.diagnostic(`Slowest complete-history rebuild across 620 simulated events: ${slowestBuild.toFixed(1)} ms`);
@@ -113,12 +116,12 @@ test("all possible outcomes for small near-round-robin fields remain pairable", 
   }
 });
 
-test("Buchholz and Sonneborn-Berger use full-point same-score dummy for byes", () => {
+test("a bye is worth half a match point, counts as own points in BH and nothing in SB", () => {
   const participants = ["A", "B", "C"];
   let tournament = buildSwiss(participants, {});
   assert.deepEqual(swissStandings(participants, tournament.rounds).find((row) => row.name === "C"), {
-    name: "C", seed: 3, played: 0, wins: 0, byes: 1, points: 1,
-    losses: 0, buchholz: 1, sonnebornBerger: 1, rank: 1,
+    name: "C", seed: 3, played: 0, wins: 0, byes: 1, points: 0.5,
+    losses: 0, buchholz: 0.5, sonnebornBerger: 0, rank: 1,
   });
   const results = {};
   // Each archer wins one actual match and receives one bye.
@@ -131,8 +134,50 @@ test("Buchholz and Sonneborn-Berger use full-point same-score dummy for byes", (
   }
   const rows = swissStandings(participants, buildSwiss(participants, results).rounds);
   assert.deepEqual(rows.map((row) => [row.name, row.points, row.buchholz, row.sonnebornBerger, row.rank]),
-    [["A", 2, 6, 4, 1], ["B", 2, 6, 4, 1], ["C", 2, 6, 4, 1]]);
+    [["A", 1.5, 4.5, 1.5, 1], ["B", 1.5, 4.5, 1.5, 1], ["C", 1.5, 4.5, 1.5, 1]]);
   assert.ok(rows.every((row) => row.played === 2 && row.wins === 1 && row.byes === 1));
+});
+
+test("an archer on half a point prefers opponents on 0 or 1 over a wider gap", () => {
+  // 5 archers, round 1: 1 v 4, 2 v 3, 5 has the bye. Seeds 1 and 2 win.
+  const participants = archers(5);
+  const results = { "sw-0-0": [6, 0], "sw-0-1": [6, 0] };
+  const round = buildSwiss(participants, results).rounds[1];
+  const points = new Map(swissStandings(participants, buildSwiss(participants, results).rounds.slice(0, 1))
+    .map((row) => [row.name, row.points]));
+  assert.equal(points.get("Archer 5"), 0.5);
+  for (const match of round.filter((match) => match.status !== "bye")) {
+    const [a, b] = match.participants.map((name) => points.get(name));
+    assert.ok(Math.abs(a - b) <= 0.5, `${match.participants} gap ${Math.abs(a - b)}`);
+  }
+});
+
+test("odd fields: an unbeaten archer is always the sole winner, and never shares that record", () => {
+  for (const count of [5, 7]) {
+    const participants = archers(count);
+    let leaves = 0;
+    function explore(results) {
+      const tournament = buildSwiss(participants, results);
+      assert.equal(tournament.error, null);
+      const ready = tournament.rounds.at(-1).find((match) => match.status === "ready");
+      if (ready) {
+        explore({ ...results, [ready.id]: [6, 0] });
+        explore({ ...results, [ready.id]: [0, 6] });
+        return;
+      }
+      leaves += 1;
+      assert.equal(tournament.rounds.length, swissRoundCount(count));
+      const rows = swissStandings(participants, tournament.rounds);
+      const unbeaten = rows.filter((row) => row.losses === 0);
+      assert.ok(unbeaten.length <= 1, `field ${count}: ${unbeaten.map((row) => row.name)}`);
+      if (unbeaten.length) {
+        assert.equal(unbeaten[0].rank, 1);
+        assert.equal(rows.filter((row) => row.rank === 1).length, 1);
+      }
+    }
+    explore({});
+    assert.equal(leaves, 2 ** (Math.floor(count / 2) * swissRoundCount(count)));
+  }
 });
 
 test("ranking prioritizes points, then BH, then SB, and never qualification seed", () => {
