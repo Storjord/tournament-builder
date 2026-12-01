@@ -103,7 +103,8 @@ export function swissStandings(participants: string[], rounds: Match[][]) {
     const played = matches.filter((match) => match.status === "complete" && match.participants.includes(name));
     const wins = played.filter((match) => match.winner === name).length;
     const byes = matches.filter((match) => match.status === "bye" && match.winner === name).length;
-    return { name, seed: index + 1, played: played.length, wins, byes, points: wins + byes };
+    // A Swiss bye is worth half a match point (a deliberate departure from FIDE's full point).
+    return { name, seed: index + 1, played: played.length, wins, byes, points: wins + byes / 2 };
   });
   const points = new Map(rows.map((row) => [row.name, row.points]));
   const ranked = rows.map((row) => {
@@ -112,9 +113,9 @@ export function swissStandings(participants: string[], rounds: Match[][]) {
     for (const match of matches) {
       if (!match.participants.includes(row.name)) continue;
       if (match.status === "bye") {
-        // FIDE 2023 art. 16.4: a full-point bye is a win against a same-score dummy.
+        // Buchholz counts the bye as an opponent with the archer's own points;
+        // it beat nobody, so it adds nothing to Sonneborn-Berger.
         buchholz += row.points;
-        sonnebornBerger += row.points;
       } else if (match.status === "complete") {
         const opponent = match.participants.find((name) => name !== row.name);
         const opponentPoints = opponent ? points.get(opponent) ?? 0 : 0;
@@ -179,7 +180,8 @@ function pairSwiss(participants: string[], rounds: Match[][], roundsRemaining: n
       played[bye].add(dummy);
       played[dummy].add(bye);
     }
-    for (let gap = 0; gap <= rounds.length; gap += 1) {
+    // Half-point byes make 0.5 gaps possible, so widen the gap in half points.
+    for (let gap = 0; gap <= rounds.length; gap += 0.5) {
       const failed = new Set<string>();
       function find(remaining: number[], pairs: Pair[]): Pair[] | null {
         if (remaining.length === 0) {
@@ -218,7 +220,10 @@ function pairSwiss(participants: string[], rounds: Match[][], roundsRemaining: n
         const group = entrants.filter((index) => points.get(index) === points.get(first));
         const position = group.indexOf(first);
         const half = Math.ceil(group.length / 2);
-        const preferred = group[position < half ? position + half : position - half];
+        // Round 1 folds the qualification seeds (1 v n); later rounds slide within the group.
+        const preferred = rounds.length === 0
+          ? group[group.length - 1 - position]
+          : group[position < half ? position + half : position - half];
         const opponents = (candidates.get(first) ?? []).sort((a, b) =>
           Math.abs((points.get(first) ?? 0) - (points.get(a) ?? 0)) -
           Math.abs((points.get(first) ?? 0) - (points.get(b) ?? 0)) ||

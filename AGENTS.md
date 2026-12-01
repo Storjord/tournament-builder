@@ -14,7 +14,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Keep route composition in `src/app`, interactive UI in `src/components`, and framework-independent bracket logic in `src/lib`. Add or update tests in `tests` for bracket behavior.
 - Preserve the current behavior documented in `README.md`: individual recurve tournaments for 2-32 unique archers entered in qualification order (seed 1 first), in two formats:
   - Single elimination: fixed seeded bracket (top seeds separated until the final and semifinals), byes to the highest seeds for non-power-of-two fields, no reseeding, and a bronze match between semifinal losers.
-  - Swiss system: fixed round count, no rematches, at most one bye per archer, standings by match points, then Buchholz, then Sonneborn-Berger.
+  - Swiss system: fixed round count, round 1 fold pairing by qualification seed (later rounds slide within equal-points groups), no rematches, at most one bye per archer worth half a match point, standings by match points, then Buchholz (a bye counts as the archer's own points), then Sonneborn-Berger (a bye adds nothing).
   - Results are completed set points only (6-0, 6-2, 6-4, 7-1, 7-3, 6-5). Changing a winner clears dependent later results; score-only corrections keep them.
   - All state lives in browser memory and resets on refresh.
 - Keep interactive controls accessible and the layout responsive. Follow the existing Tailwind CSS patterns.

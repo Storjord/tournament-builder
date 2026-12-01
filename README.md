@@ -70,19 +70,24 @@ byes, and forfeits are not supported.
 - Only round 1 appears initially; the next appears automatically once every
   match in the current round has a completed result.
 - No rematches and at most one appearance per archer per round.
-- For odd fields, a bye awards one match point, not a played win or a set score.
+- For odd fields, a bye awards **half a match point**, not a played win or a set score.
+  This deliberately departs from FIDE's full-point pairing-allocated bye: with
+  small archery fields (usually 5-10 archers over 4-5 rounds) a full point was
+  too generous, and it was handed out unevenly. See
+  [ADR 0001](docs/adr/0001-half-point-swiss-bye.md).
   Choose the lowest-point eligible archer, breaking this pairing-only tie by
-  lowest-ranked qualification seed (largest seed number). No archer receives two byes. If that choice cannot
+  weakest qualification seed (largest seed number). No archer receives two byes. If that choice cannot
   produce a completable schedule, try the next eligible archer.
 - Pairing order is match points descending, then qualification seed ascending;
   provisional opponent tiebreaks do not change pairings.
-- Round 1 prefers top-half versus bottom-half qualification seeds (after the
-  bye is removed). Later rounds prefer top-half versus bottom-half within each
-  equal-point group.
+- Round 1 uses **fold pairing** by qualification seed, like a single-elimination
+  draw: 1 v 8, 2 v 7, 3 v 6, 4 v 5. In an odd field the weakest qualification seed takes the
+  bye first and the rest are folded (7 archers: 1 v 6, 2 v 5, 3 v 4). Later rounds
+  use **slide pairing** (top half versus bottom half) within each equal-point group.
 - Deterministic backtracking finds a complete pairing with the smallest feasible
-  maximum match-point gap for the chosen bye. Most-constrained archers are
+  maximum match-point gap (searched in half points) for the chosen bye. Most-constrained archers are
   processed first, tied by pairing order; candidate opponents are ordered by
-  point gap, half-split preference, then qualification seed.
+  point gap, fold (round 1) or slide (later rounds) preference, then qualification seed.
 - Small near-round-robin fields also check that the remaining rounds can be
   completed without rematches or repeated byes. Pairing failures are displayed
   explicitly rather than silently allowing rematches.
@@ -93,16 +98,16 @@ Score-only corrections that preserve the winner retain later rounds.
 
 #### Standings and bye adjustment
 
-Rank by match points (played wins + pairing byes), then **Buchholz** (sum of
+Rank by match points (one per played win, half per bye), then **Buchholz** (sum of
 opponents' match points), then **Sonneborn-Berger** (sum of defeated opponents'
 match points). Any remaining ties share rank, including first place.
 Qualification seed is display order only, never a standings tiebreaker.
 
-For a pairing bye, use the full-point dummy-opponent treatment described in
-FIDE's September 2023 tie-break regulations, articles 16.3.1 and 16.4:
-the archer's own current/final match points are added to both BH and SB.
-Actual opponents' points include their pairing-bye points. This avoids treating
-a bye as a zero-strength opponent. No other unplayed-result categories or
+For a bye, Buchholz counts the bye as an opponent with the archer's own
+current/final match points, which avoids treating a bye as a zero-strength
+opponent. The bye adds **nothing** to Sonneborn-Berger, which only rewards
+opponents actually beaten. Actual opponents' points include their half-point
+bye points. No other unplayed-result categories or
 cut modifiers are implemented.
 
 Standings and opponent-strength scores are provisional until all fixed rounds
@@ -126,8 +131,8 @@ remove a recorded result, or **Reset results** to clear the entire tournament.
   reference for fixed rounds, no rematches, same-score pairing, and allocated byes.
   Chess colour rules do not apply to this archery adaptation.
 - [FIDE tie-break regulations, September 2023](https://handbook.fide.com/chapter/TieBreakRegulations2023):
-  BH (article 8.1), SB (9.1), and the explicitly adopted full-point bye treatment
-  (16.3.1 and 16.4). The app uses this declared policy, not a claim of compliance
+  BH (article 8.1) and SB (9.1). The half-point bye and its tiebreak treatment
+  are this app's own policy. The app uses this declared policy, not a claim of compliance
   with every current chess or archery competition regulation.
 
 State is in browser memory only: refreshing clears changes. Browser-local saving,

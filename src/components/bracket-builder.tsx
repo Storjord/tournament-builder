@@ -73,7 +73,7 @@ export function BracketBuilder() {
   function card(match: Match, label: string, caption: string) {
     return <MatchCard
       key={`${generation}-${match.id}-${JSON.stringify(match.participants)}-${JSON.stringify(match.scores)}`}
-      match={match} participants={participants} label={label} caption={caption} byePoints={style === "swiss"}
+      match={match} participants={participants} label={label} caption={caption} swissBye={style === "swiss"}
       onSave={(scores) => update(match.id, scores)}
     />;
   }
@@ -165,7 +165,7 @@ export function BracketBuilder() {
               <p>Fixed bracket seeded from qualification. The highest seeds receive any byes, and winners advance without reseeding. Semifinal losers shoot for bronze.</p>
             ) : (
               <>
-                <p>An alternative format, not the Olympic medal format. {swiss?.totalRounds} fixed rounds pair archers with similar match points, never as a rematch. With an odd field, one archer per round gets a pairing bye worth one match point, at most once each.</p>
+                <p>An alternative format, not the Olympic medal format. {swiss?.totalRounds} fixed rounds pair archers with similar match points, never as a rematch. Round 1 pairs the strongest qualification seed against the weakest, like a knockout draw, after the weakest takes any bye. With an odd field, one archer per round gets a bye worth half a match point, at most once each. A bye counts as your own points in Buchholz and adds nothing to Sonneborn–Berger.</p>
                 <p>The next round appears when every match in the current round has a result. Changing or clearing an earlier winner discards all later pairings and results. The field is fixed: no late entries, withdrawals or forfeits.</p>
               </>
             )}
@@ -282,8 +282,9 @@ export function BracketBuilder() {
               </table>
             </div>
             <p className="mt-3 max-w-prose text-xs leading-5 text-muted">
-              Ranked by match points (wins plus byes), then Buchholz (opponents&apos; points), then Sonneborn–Berger
-              (defeated opponents&apos; points). A bye adds your own points to both. Remaining ties share a rank;
+              Ranked by match points (one per win, half per bye), then Buchholz (opponents&apos; points), then
+              Sonneborn–Berger (defeated opponents&apos; points). A bye counts as your own points in Buchholz and adds
+              nothing to Sonneborn–Berger. Remaining ties share a rank;
               the small number is qualification seed, for reference only.
             </p>
           </section>
