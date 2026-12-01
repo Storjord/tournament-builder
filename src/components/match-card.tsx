@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { validateScores, type Match, type Scores } from "@/lib/bracket";
 
-export function MatchCard({ match, participants, label, caption, onSave, byePoints = false }: {
+export function MatchCard({ match, participants, label, caption, onSave, swissBye = false }: {
   match: Match;
   participants: string[];
   /** Full accessible name, e.g. "Round 1, match 2". */
@@ -11,7 +11,7 @@ export function MatchCard({ match, participants, label, caption, onSave, byePoin
   /** Short visible caption, e.g. "Match 2". */
   caption: string;
   onSave: (scores: Scores | null) => void;
-  byePoints?: boolean;
+  swissBye?: boolean;
 }) {
   const saved: [string, string] = match.scores ? [String(match.scores[0]), String(match.scores[1])] : ["", ""];
   const [values, setValues] = useState<[string, string]>(saved);
@@ -94,7 +94,7 @@ export function MatchCard({ match, participants, label, caption, onSave, byePoin
         </div>
       )}
       {match.status === "bye" && (
-        <p className="px-3 pb-2 text-xs text-muted">{byePoints ? "Pairing bye: +0.5 match point" : "Advances without a match"}</p>
+        <p className="px-3 pb-2 text-xs text-muted">{swissBye ? "Bye: +0.5 match point" : "Advances without a match"}</p>
       )}
       {error && <p id={`error-${match.id}`} role="alert" className="px-3 pb-2 text-xs text-red">{error}</p>}
     </form>

@@ -75,12 +75,12 @@ byes, and forfeits are not supported.
   small archery fields (usually 5-10 archers over 4-5 rounds) a full point was
   too generous, and it was handed out unevenly.
   Choose the lowest-point eligible archer, breaking this pairing-only tie by
-  lowest-ranked qualification seed (largest seed number). No archer receives two byes. If that choice cannot
+  weakest qualification seed (largest seed number). No archer receives two byes. If that choice cannot
   produce a completable schedule, try the next eligible archer.
 - Pairing order is match points descending, then qualification seed ascending;
   provisional opponent tiebreaks do not change pairings.
 - Round 1 uses **fold pairing** by qualification seed, like a single-elimination
-  draw: 1 v 8, 2 v 7, 3 v 6, 4 v 5. In an odd field the weakest seed takes the
+  draw: 1 v 8, 2 v 7, 3 v 6, 4 v 5. In an odd field the weakest qualification seed takes the
   bye first and the rest are folded (7 archers: 1 v 6, 2 v 5, 3 v 4). Later rounds
   use **slide pairing** (top half versus bottom half) within each equal-point group.
 - Deterministic backtracking finds a complete pairing with the smallest feasible
@@ -97,12 +97,12 @@ Score-only corrections that preserve the winner retain later rounds.
 
 #### Standings and bye adjustment
 
-Rank by match points (one per played win, half per pairing bye), then **Buchholz** (sum of
+Rank by match points (one per played win, half per bye), then **Buchholz** (sum of
 opponents' match points), then **Sonneborn-Berger** (sum of defeated opponents'
 match points). Any remaining ties share rank, including first place.
 Qualification seed is display order only, never a standings tiebreaker.
 
-For a pairing bye, Buchholz counts the bye as an opponent with the archer's own
+For a bye, Buchholz counts the bye as an opponent with the archer's own
 current/final match points, which avoids treating a bye as a zero-strength
 opponent. The bye adds **nothing** to Sonneborn-Berger, which only rewards
 opponents actually beaten. Actual opponents' points include their half-point

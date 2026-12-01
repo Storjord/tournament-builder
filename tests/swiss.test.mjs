@@ -12,7 +12,7 @@ test("round count uses the agreed extra-round policy and rejects invalid sizes",
   for (const count of [0, 1, 33, 2.5, NaN]) assert.throws(() => swissRoundCount(count));
 });
 
-test("first round folds qualification seeds, after giving the bye to the weakest seed", () => {
+test("first round folds qualification seeds, after giving the bye to the weakest qualification seed", () => {
   const even = buildSwiss(archers(8), {});
   assert.deepEqual(even.rounds[0].map((match) => match.participants), [
     ["Archer 1", "Archer 8"], ["Archer 2", "Archer 7"],
@@ -138,18 +138,22 @@ test("a bye is worth half a match point, counts as own points in BH and nothing 
   assert.ok(rows.every((row) => row.played === 2 && row.wins === 1 && row.byes === 1));
 });
 
-test("an archer on half a point prefers opponents on 0 or 1 over a wider gap", () => {
-  // 5 archers, round 1: 1 v 4, 2 v 3, 5 has the bye. Seeds 1 and 2 win.
-  const participants = archers(5);
-  const results = { "sw-0-0": [6, 0], "sw-0-1": [6, 0] };
-  const round = buildSwiss(participants, results).rounds[1];
-  const points = new Map(swissStandings(participants, buildSwiss(participants, results).rounds.slice(0, 1))
-    .map((row) => [row.name, row.points]));
-  assert.equal(points.get("Archer 5"), 0.5);
-  for (const match of round.filter((match) => match.status !== "bye")) {
-    const [a, b] = match.participants.map((name) => points.get(name));
-    assert.ok(Math.abs(a - b) <= 0.5, `${match.participants} gap ${Math.abs(a - b)}`);
+test("pairing finds a half-point maximum gap when one exists", () => {
+  // 9 archers, the first-listed archer wins every match in rounds 1-3. A whole-point
+  // gap search settles for a 1-point gap in round 4; a 0.5 gap is feasible.
+  const participants = archers(9);
+  const results = {};
+  for (let round = 0; round < 3; round++) {
+    for (const match of buildSwiss(participants, results).rounds[round]) {
+      if (match.status === "ready") results[match.id] = [6, 0];
+    }
   }
+  const { rounds } = buildSwiss(participants, results);
+  const points = new Map(swissStandings(participants, rounds.slice(0, 3)).map((row) => [row.name, row.points]));
+  assert.ok([...points.values()].some((value) => value % 1 === 0.5));
+  const gaps = rounds[3].filter((match) => match.status !== "bye")
+    .map((match) => Math.abs(points.get(match.participants[0]) - points.get(match.participants[1])));
+  assert.equal(Math.max(...gaps), 0.5);
 });
 
 test("odd fields: an unbeaten archer is always the sole winner, and never shares that record", () => {
