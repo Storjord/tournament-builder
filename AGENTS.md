@@ -20,3 +20,17 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Keep interactive controls accessible and the layout responsive. Follow the existing Tailwind CSS patterns.
 - Use the repository npm scripts for validation: `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build`. Use Node.js 22.17 or newer.
 - Read `.github/copilot-instructions.md` for the Copilot-specific entry point. The generated Next.js block above is managed by Next.js; leave it intact.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs are tracked as GitHub Issues on `Storjord/tournament-builder`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Uses the five default triage labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `CONTEXT.md` and `docs/adr/` at the repo root, created lazily. See `docs/agents/domain.md`.
