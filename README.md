@@ -73,7 +73,8 @@ byes, and forfeits are not supported.
 - For odd fields, a bye awards **half a match point**, not a played win or a set score.
   This deliberately departs from FIDE's full-point pairing-allocated bye: with
   small archery fields (usually 5-10 archers over 4-5 rounds) a full point was
-  too generous, and it was handed out unevenly.
+  too generous, and it was handed out unevenly. See
+  [ADR 0001](docs/adr/0001-half-point-swiss-bye.md).
   Choose the lowest-point eligible archer, breaking this pairing-only tie by
   weakest qualification seed (largest seed number). No archer receives two byes. If that choice cannot
   produce a completable schedule, try the next eligible archer.
